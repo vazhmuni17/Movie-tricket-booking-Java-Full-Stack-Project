@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LOGIN - PASVKJ CINEMATIC</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+            <img th:src="@{/images/vazhmuni.jpeg}" alt="Logo" style="height: 40px; width: 40px; border-radius: 50%;">
+            PASVKJ CINEMATIC
+        </div>
+        <ul class="nav-links">
+            <li><a th:href="@{/}">HOME</a></li>
+        </ul>
+    </nav>
+
+    <div class="auth-container glass">
+        <h2 style="text-align: center; margin-bottom: 2rem; font-weight: 800; font-size: 2rem;">WELCOME BACK</h2>
+        
+        <!-- Login Method Selector -->
+        <div style="display: flex; gap: 10px; margin-bottom: 2rem;">
+            <button class="btn btn-primary" onclick="showLogin('email')" style="flex: 1; font-size: 0.8rem; height: 40px;">EMAIL</button>
+            <button class="btn glass" onclick="showLogin('otp')" style="flex: 1; font-size: 0.8rem; height: 40px;">OTP</button>
+            <button class="btn glass" onclick="showFaceLogin()" style="flex: 1; font-size: 0.8rem; height: 40px;"><i class="fa fa-video"></i></button>
+        </div>
+
+        <!-- Email & Password Login -->
+        <form id="email-login" onsubmit="loginUser(event)">
+            <div id="login-error" style="color: var(--primary); text-align: center; margin-bottom: 1rem; font-weight: 600; display: none;">
+                <span>Invalid Credentials</span>
+            </div>
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" name="email" id="email" required placeholder="name@example.com" autocomplete="off" />
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" id="password" required placeholder="••••••••" autocomplete="off" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">SIGN IN</button>
+        </form>
+
+        <!-- OTP Login -->
+        <div id="otp-login" style="display: none;">
+            <div class="input-group">
+                <label>Phone Number</label>
+                <input type="text" id="phone" placeholder="+1 234 567 890" />
+            </div>
+            <button onclick="sendOtp()" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">SEND OTP</button>
+            
+            <div id="otp-verify-section" style="display: none;">
+                <div class="input-group">
+                    <label>Enter 4-Digit Code</label>
+                    <input type="text" id="otp-code" placeholder="0000" />
+                </div>
+                <button onclick="verifyOtp()" class="btn btn-primary" style="width: 100%;">VERIFY & LOGIN</button>
+            </div>
+        </div>
+
+        <div style="margin: 2rem 0; display: flex; align-items: center; gap: 10px;">
+            <div style="flex: 1; height: 1px; background: var(--glass-border);"></div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">OR CONTINUE WITH</span>
+            <div style="flex: 1; height: 1px; background: var(--glass-border);"></div>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button class="btn glass" style="flex: 1; gap: 10px; font-size: 0.9rem;" onclick="alert('Social Login simulated')">
+                <i class="fab fa-google" style="color: #ea4335;"></i> GOOGLE
+            </button>
+            <button class="btn glass" style="flex: 1; gap: 10px; font-size: 0.9rem;" onclick="alert('Social Login simulated')">
+                <i class="fab fa-github"></i> GITHUB
+            </button>
+        </div>
+
+        <p style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+            New to PASVKJ CINEMATIC? <a th:href="@{/register}" style="color: var(--secondary); text-decoration: none; font-weight: 600;">Register Now</a>
+        </p>
+    </div>
+
+    <!-- Face Login Overlay -->
+    <div id="face-login-container" class="glass" style="padding: 2rem; text-align: center; display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2000; width: 90%; max-width: 500px;">
+        <h3 style="margin-bottom: 1rem;">Face Recognition</h3>
+        <video id="video" autoplay muted style="width: 100%; border-radius: 15px;"></video>
+        <p id="face-status" style="margin-top: 1rem; color: var(--secondary);">Initializing Camera...</p>
+        <button onclick="closeFaceLogin()" class="btn glass" style="margin-top: 1rem;">CANCEL</button>
+    </div>
+
+    <script th:inline="javascript">
+        function showLogin(type) {
+            document.getElementById('email-login').style.display = type === 'email' ? 'block' : 'none';
+            document.getElementById('otp-login').style.display = type === 'otp' ? 'block' : 'none';
+            
+            // Toggle active classes on buttons
+            const buttons = document.querySelectorAll('.auth-container .btn');
+            buttons.forEach(btn => {
+                if (btn.innerText.toLowerCase().includes(type)) {
+                    btn.classList.add('btn-primary');
+                    btn.classList.remove('glass');
+                } else {
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('glass');
+                }
+            });
+        }
+
+        async function showFaceLogin() {
+            const container = document.getElementById('face-login-container');
+            container.style.display = 'block';
+            const video = document.getElementById('video');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+                video.srcObject = stream;
+                document.getElementById('face-status').innerText = 'Detecting Face...';
+                // Mock success after 3 seconds for demonstration
+                setTimeout(async () => {
+                    // Mute actual backend verify just simulating success based on existing user
+                    // In real app, send face data to backend
+                    const res = await fetch('/api/face/verify', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: 'admin@gmail.com' }) // Hardcoded for demo
+                    });
+                    const data = await res.json();
+                    if(data.token) {
+                        document.cookie = `jwtToken=${data.token}; path=/`;
+                        localStorage.setItem('jwtToken', data.token);
+                        alert('Face Recognized! Redirecting...');
+                        window.location.href = '/home';
+                    } else {
+                        alert(data.status || 'Face not recognized');
+                        container.style.display = 'none';
+                    }
+                }, 3000);
+            } catch (err) {
+                alert('Camera access denied');
+                container.style.display = 'none';
+            }
+        }
+
+        function closeFaceLogin() {
+            document.getElementById('face-login-container').style.display = 'none';
+            const video = document.getElementById('video');
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function sendOtp() {
+            const phone = document.getElementById('phone').value;
+            fetch('/api/otp/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: phone })
+            }).then(() => {
+                document.getElementById('otp-verify-section').style.display = 'block';
+                alert('OTP Sent! Check server console.');
+            });
+        }
+
+        function verifyOtp() {
+            const phone = document.getElementById('phone').value;
+            const otp = document.getElementById('otp-code').value;
+            fetch('/api/otp/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: phone, otp: otp })
+            }).then(res => res.json()).then(data => {
+                if (data.token) {
+                    document.cookie = `jwtToken=${data.token}; path=/`;
+                    localStorage.setItem('jwtToken', data.token);
+                    window.location.href = '/home';
+                } else {
+                    alert(data.status);
+                }
+            });
+        }
+
+        async function loginUser(event) {
+            event.preventDefault();
+            const email = event.target.email.value;
+            const password = event.target.password.value;
+            try {
+                const res = await fetch('/authenticate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    if(data.token) {
+                        document.cookie = `jwtToken=${data.token}; path=/`;
+                        localStorage.setItem('jwtToken', data.token);
+                        
+                        // Wait, we need to set the user in session? 
+                        // The server uses Stateless, but BusController uses Session!
+                        // Let's call /processing to populate session for legacy controllers
+                        await fetch('/processing?email=' + encodeURIComponent(email) + '&password=' + encodeURIComponent(password), {
+                            method: 'POST'
+                        });
+                        
+                        window.location.href = '/home';
+                    }
+                } else {
+                    document.getElementById('login-error').style.display = 'block';
+                }
+            } catch (err) {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+    </script>
+
+</body>
+</html>

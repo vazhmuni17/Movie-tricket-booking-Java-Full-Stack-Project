@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USER TICKETS - CINEMATIC</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo">ADMIN PANEL</div>
+        <ul class="nav-links">
+            <li><a th:href="@{/home}">HOME</a></li>
+            <li><a th:href="@{/all-customers-records}" class="active" style="color: var(--primary);">USERS</a></li>
+            <li><a th:href="@{/logout}">LOGOUT</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a th:href="@{/all-customers-records}" class="btn glass" style="padding: 0.5rem 1rem; font-size: 0.8rem;">BACK TO USERS</a>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 5%;">
+        
+        <h2 style="margin-bottom: 2rem;">TICKET <span style="color: var(--secondary)">RECORDS</span></h2>
+        
+        <div class="glass" style="padding: 1.5rem; overflow-x: auto;">
+            <table class="table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="text-align: left; border-bottom: 1px solid var(--glass-border);">
+                        <th style="padding: 1rem;">MOVIE</th>
+                        <th style="padding: 1rem;">SEAT</th>
+                        <th style="padding: 1rem;">PRICE</th>
+                        <th style="padding: 1rem;">TOTAL</th>
+                        <th style="padding: 1rem;">BOOKING DATE</th>
+                        <th style="padding: 1rem;">SHOW DATE</th>
+                        <th style="padding: 1rem;">SHOW TIME</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="history: ${seatRecords}" style="border-bottom: 1px solid rgba(255,255,255,0.03);">
+                        <td style="padding: 1rem; font-weight: 700;" th:text="${history.movieName}"></td>
+                        <td style="padding: 1rem; color: var(--primary);" th:text="${history.seat}"></td>
+                        <td style="padding: 1rem;" th:text="${'$' + history.price}"></td>
+                        <td style="padding: 1rem; color: var(--secondary);" th:text="${'$' + history.total}"></td>
+                        <td style="padding: 1rem; color: var(--text-muted);" th:text="${#dates.format(history.bookOnDate, 'dd-MM-yyyy')}"></td>
+                        <td style="padding: 1rem;" th:text="${#dates.format(history.showOnDate, 'dd-MM-yyyy')}"></td>
+                        <td style="padding: 1rem;" th:text="${history.showTime}"></td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div th:if="${#lists.isEmpty(seatRecords)}" style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                <i class="fa fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>No records found for this user.</p>
+            </div>
+            
+        </div>
+    </div>
+
+</body>
+</html>

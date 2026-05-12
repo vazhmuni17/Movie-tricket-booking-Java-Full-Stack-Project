@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDIT PROFILE - CINEMATIC</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo">Vazhmuni Gold</div>
+        <ul class="nav-links">
+            <li><a th:href="@{/home}">HOME</a></li>
+            <li><a th:href="@{/order-history}" th:if="${session.user != null}">HISTORY</a></li>
+            <li><a th:href="@{/setting}" class="active" style="color: var(--primary);" th:if="${session.user != null}">PROFILE</a></li>
+            <li th:if="${session.user != null and session.user.bid==1}"><a th:href="@{/all-customers-records}">ADMIN</a></li>
+        </ul>
+        <div class="nav-actions" style="display: flex; align-items: center; gap: 1rem;">
+            <a th:href="@{/logout}" class="btn glass" style="padding: 0.5rem 1rem; font-size: 0.8rem;" th:if="${session.user != null}">LOGOUT</a>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 4rem 5%; display: flex; justify-content: center;">
+        <div class="glass" style="width: 100%; max-width: 500px; padding: 3rem;">
+            
+            <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem; font-weight: 800;">UPDATE PROFILE</h2>
+
+            <form th:action="@{/setting/update-details}" method="post">
+                <div class="input-group">
+                    <label>USER ID</label>
+                    <input type="text" th:value="${session.user.bid}" disabled style="background: rgba(255,255,255,0.02); color: var(--text-muted); cursor: not-allowed;" />
+                </div>
+                <div class="input-group">
+                    <label>USERNAME</label>
+                    <input type="text" name="name" th:value="${session.user.name}" required />
+                </div>
+                <div class="input-group">
+                    <label>EMAIL ADDRESS</label>
+                    <input type="email" name="email" th:value="${session.user.email}" required />
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">SAVE CHANGES</button>
+                    <a th:href="@{/setting}" class="btn glass" style="flex: 1; text-align: center; text-decoration: none;">CANCEL</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</body>
+</html>

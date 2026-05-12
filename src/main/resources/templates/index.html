@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PASVKJ CINEMATIC - Premium Movie Experience</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+            <img th:src="@{/images/vazhmuni.jpeg}" alt="Logo" style="height: 40px; width: 40px; border-radius: 50%;">
+            PASVKJ CINEMATIC
+        </div>
+        <ul class="nav-links">
+            <li><a th:href="@{/home}">HOME</a></li>
+            <li><a th:href="@{/order-history}">HISTORY</a></li>
+            <li><a th:href="@{/setting}">PROFILE</a></li>
+            <li th:if="${session.user != null and session.user.bid==1}"><a th:href="@{/admin}">ADMIN</a>
+            </li>
+            <li><a href="#" onclick="showAboutModal()">ABOUT</a></li>
+            <li><a href="#" onclick="showContactModal()">CONTACT</a></li>
+        </ul>
+        <div class="nav-actions" style="display: flex; align-items: center; gap: 1rem;">
+            <div id="notif-wrapper" style="position: relative; display: none;" th:if="${session.user != null}">
+                <a href="#" onclick="toggleNotif()" class="btn glass" style="padding: 0.5rem; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; position: relative;">
+                    <i class="fa fa-envelope" style="font-size: 0.9rem;"></i>
+                    <span id="notif-badge" style="position: absolute; top: -5px; right: -5px; background: var(--primary); color: white; border-radius: 50%; width: 15px; height: 15px; font-size: 0.6rem; display: flex; align-items: center; justify-content: center;">0</span>
+                </a>
+                <div id="notif-panel" class="glass" style="display: none; position: absolute; top: 45px; right: 0; width: 300px; padding: 1rem; z-index: 5000; border-top: 3px solid var(--primary);">
+                    <h4 style="font-size: 0.8rem; margin-bottom: 1rem; color: var(--secondary);">LATEST NOTIFICATIONS</h4>
+                    <div id="notif-list" style="max-height: 200px; overflow-y: auto; font-size: 0.75rem;">
+                        <div style="color: var(--text-muted); text-align: center; padding: 1rem;">No new messages</div>
+                    </div>
+                </div>
+            </div>
+            <span style="color: var(--text-muted); font-size: 0.9rem;" th:if="${session.user != null}">
+                <i class="fa fa-user-circle"></i> <span th:text="${session.user.name}">User</span>
+            </span>
+            <a th:href="@{/logout}" class="btn glass" style="padding: 0.5rem 1rem; font-size: 0.8rem;"
+                th:if="${session.user != null}">LOGOUT</a>
+            <a th:href="@{/loginForm}" class="btn glass" style="padding: 0.5rem 1rem; font-size: 0.8rem;"
+                th:if="${session.user == null}">LOGIN</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>UNLIMITED <span style="color: var(--secondary)">MAGIC</span></h1>
+        <p>Book your favorite movies in real-time with our premium cinema experience. Face Login, OTP security, and
+            instant seating.</p>
+        <div class="hero-btns">
+            <a href="#movies" class="btn btn-primary">EXPLORE MOVIES <i class="fa fa-chevron-down"></i></a>
+        </div>
+    </header>
+
+    <section id="movies" class="movie-section">
+        <h2 style="padding: 2rem 5% 0; font-size: 2.5rem; letter-spacing: -1px;">NOW SHOWING</h2>
+        <div class="movie-grid">
+            <!-- Dynamic Movies from DB -->
+            <div th:each="movies : ${movieList}" class="movie-card glass">
+                <img th:src="${'/images/' + movies.image}" alt="movie-img">
+                <div class="movie-info">
+                    <h3 th:text="${movies.movieName}" style="font-size: 1.5rem; margin-bottom: 0.5rem;">Movie Title</h3>
+                    <div style="display: flex; gap: 10px;">
+                        <form th:action="${session.user != null ? '/booking-seat' : '/loginForm'}" method="get" style="flex: 1;">
+                            <button type="submit" name="movieName" th:value="${movies.movieName}"
+                                class="btn btn-primary" style="padding: 0.5rem; font-size: 0.7rem; width: 100%;">
+                                TICKETS <i class="fa fa-ticket"></i>
+                            </button>
+                        </form>
+                        <button th:data-movie-name="${movies.movieName}"
+                            th:data-trailer-url="${movies.trailerUrl}"
+                            th:if="${session.user != null}"
+                            onclick="openTrailer(this.getAttribute('data-movie-name'), this.getAttribute('data-trailer-url'))"
+                            class="btn glass"
+                            style="flex: 1; padding: 0.5rem; font-size: 0.7rem; color: var(--secondary);">
+                            TRAILER <i class="fa fa-play"></i>
+                        </button>
+                        <button th:if="${session.user == null}"
+                            onclick="window.location.href='/loginForm'" 
+                            class="btn glass"
+                            style="flex: 1; padding: 0.5rem; font-size: 0.7rem; color: var(--secondary);">
+                            TRAILER <i class="fa fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trailer Modal -->
+    <div id="trailerModal" class="glass"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3000; width: 80%; height: 80%; padding: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 id="trailerTitle">Trailer</h2>
+            <button onclick="closeTrailer()" class="btn glass" style="padding: 0.5rem 1rem;">CLOSE &times;</button>
+        </div>
+        <div style="height: calc(100% - 60px);">
+            <iframe id="trailerFrame" width="100%" height="100%" src="" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script th:inline="javascript">
+        function openTrailer(name, url) {
+            document.getElementById('trailerTitle').innerText = name + ' - OFFICIAL TRAILER';
+            // Extract video ID if it's a full URL
+            let videoId = url || "dQw4w9WgXcQ";
+            const match = videoId.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^"&?\/\s]{11})/);
+            if (match && match[1]) {
+                videoId = match[1];
+            }
+            document.getElementById('trailerFrame').src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1";
+            document.getElementById('trailerModal').style.display = 'block';
+        }
+        function closeTrailer() {
+            document.getElementById('trailerModal').style.display = 'none';
+            document.getElementById('trailerFrame').src = "";
+        }
+
+        function showAboutModal() { document.getElementById('aboutModal').style.display = 'block'; }
+        function closeAboutModal() { document.getElementById('aboutModal').style.display = 'none'; }
+
+        function showContactModal() { document.getElementById('contactModal').style.display = 'block'; }
+        function closeContactModal() { document.getElementById('contactModal').style.display = 'none'; }
+
+        // Notifications Logic
+        let notifCount = 0;
+        function toggleNotif() {
+            const panel = document.getElementById('notif-panel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            if (panel.style.display === 'block') {
+                notifCount = 0;
+                document.getElementById('notif-badge').innerText = '0';
+                document.getElementById('notif-badge').style.display = 'none';
+            }
+        }
+
+        const socket = new SockJS('/ws-cinema');
+        const stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, (frame) => {
+            document.getElementById('notif-wrapper').style.display = 'block';
+            stompClient.subscribe('/topic/seats', (update) => {
+                const bookedSeats = JSON.parse(update.body);
+                const list = document.getElementById('notif-list');
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                if (list.innerHTML.includes('No new messages')) list.innerHTML = '';
+
+                const item = document.createElement('div');
+                item.style.padding = '0.8rem';
+                item.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                item.style.background = 'rgba(255, 0, 122, 0.03)';
+                item.style.marginBottom = '5px';
+                item.style.borderRadius = '5px';
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                        <strong style="color: var(--primary);">JMS BOOKING</strong>
+                        <small style="color: var(--text-muted);">${time}</small>
+                    </div>
+                    Seats ${bookedSeats.join(', ')} were just booked!
+                `;
+                list.prepend(item);
+
+                notifCount++;
+                document.getElementById('notif-badge').innerText = notifCount;
+                document.getElementById('notif-badge').style.display = 'flex';
+                
+                // Audio or Visual Cue
+                const wrapper = document.getElementById('notif-wrapper');
+                wrapper.style.animation = 'notif-shake 0.5s linear';
+                setTimeout(() => wrapper.style.animation = '', 500);
+            });
+        });
+    </script>
+    <style>
+        @keyframes notif-shake {
+            0%, 100% { transform: rotate(0); }
+            20%, 60% { transform: rotate(10deg); }
+            40%, 80% { transform: rotate(-10deg); }
+        }
+    </style>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="glass"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4000; width: 600px; padding: 3rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <h2>ABOUT <span style="color: var(--primary);">US</span></h2>
+            <button onclick="closeAboutModal()" class="btn glass" style="padding: 0.5rem 1rem;">&times; CLOSE</button>
+        </div>
+        <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">
+            Welcome to <strong>PASVKJ CINEMATIC</strong>, your premier destination for the immersive theater
+            experience. Our state-of-the-art booking system ensures you never miss a showing. With real-time updates,
+            secure authentication, and contactless QR tickets, we bring cinema into the future.
+        </p>
+        <p style="color: var(--text-muted); line-height: 1.6;">
+            Founded by Vazhmuni, PASVKJ CINEMATIC represents the pinnacle of Java Full Stack development combined with an unparalleled premium design system.
+        </p>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="glass"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4000; width: 500px; padding: 3rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <h2>CONTACT <span style="color: var(--secondary);">SUPPORT</span></h2>
+            <button onclick="closeContactModal()" class="btn glass" style="padding: 0.5rem 1rem;">&times; CLOSE</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div class="glass" style="padding: 1rem; border-left: 3px solid var(--primary);">
+                <i class="fa fa-envelope" style="color: var(--primary); margin-right: 10px;"></i>
+                support@vazhmunigold.com
+            </div>
+            <div class="glass" style="padding: 1rem; border-left: 3px solid var(--secondary);">
+                <i class="fa fa-phone" style="color: var(--secondary); margin-right: 10px;"></i> +91 98765 43210
+            </div>
+            <div class="glass" style="padding: 1rem; border-left: 3px solid #00ff88;">
+                <i class="fa fa-map-marker-alt" style="color: #00ff88; margin-right: 10px;"></i> PASVKJ CINEMATIC,
+                Tech City
+            </div>
+        </div>
+    </div>
+
+    <footer class="glass" style="margin-top: 5rem; padding: 3rem; text-align: center; color: var(--text-muted);">
+        <div class="logo" style="font-size: 1.2rem; margin-bottom: 1rem;">PASVKJ CINEMATIC</div>
+        <p>&copy; 2026 PASVKJ CINEMATIC. Real-time project with JWT, JMS & Face Login.</p>
+    </footer>
+
+</body>
+
+</html>

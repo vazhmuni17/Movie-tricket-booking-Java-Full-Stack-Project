@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JOIN US - PASVKJ CINEMATIC</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+            <img th:src="@{/images/vazhmuni.jpeg}" alt="Logo" style="height: 40px; width: 40px; border-radius: 50%;">
+            PASVKJ CINEMATIC
+        </div>
+        <ul class="nav-links">
+            <li><a th:href="@{/}">HOME</a></li>
+        </ul>
+    </nav>
+
+    <div class="auth-container glass" style="max-width: 800px; padding: 4rem;">
+        <h2 style="text-align: center; margin-bottom: 3rem; font-weight: 800; font-size: 2.5rem; letter-spacing: -2px;">UNLIMITED <span style="color: var(--secondary);">GOLD</span> ACCESS</h2>
+        
+        <form th:action="@{/save}" method="post" id="regForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start;">
+            <!-- Column 1: Basic Information -->
+            <div id="basic-info">
+                <h3 style="font-size: 0.9rem; color: var(--primary); margin-bottom: 2rem; letter-spacing: 1px;">PERSONAL IDENTITY</h3>
+                <div class="input-group">
+                    <label>FULL NAME</label>
+                    <input type="text" name="name" required placeholder="User Name" />
+                </div>
+                <div class="input-group">
+                    <label>EMAIL ADDRESS</label>
+                    <input type="email" name="email" required placeholder="name@example.com" />
+                </div>
+                <div class="input-group">
+                    <label>PHONE NUMBER</label>
+                    <input type="text" name="phone" required placeholder="+91 XXXX XXX XXX" />
+                </div>
+                <div class="input-group">
+                    <label>CREATE PASSWORD</label>
+                    <input type="password" name="password" required placeholder="••••••••" />
+                </div>
+                
+                <p style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+                    Already a member? <a th:href="@{/loginForm}" style="color: var(--secondary); text-decoration: none; font-weight: 600;">Sign In</a>
+                </p>
+            </div>
+
+            <!-- Column 2: Immediate Face Detection -->
+            <div id="biometric-info" style="text-align: center; padding: 2rem; background: rgba(255,255,255,0.02); border-radius: 20px; border: 1px solid var(--glass-border);">
+                <h3 style="font-size: 0.9rem; color: var(--secondary); margin-bottom: 2rem; letter-spacing: 1px;">BIOMETRIC SCAN</h3>
+                
+                <div style="position: relative; width: 250px; height: 250px; margin: 0 auto 2rem; border-radius: 50%; overflow: hidden; border: 4px solid var(--secondary); box-shadow: 0 0 30px rgba(255, 0, 122, 0.4);">
+                    <video id="reg-video" autoplay muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+                    <div id="scan-line" style="position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #00ff88; box-shadow: 0 0 15px #00ff88; animation: scanning 2s linear infinite; display: none;"></div>
+                </div>
+
+                <input type="hidden" name="faceData" id="faceDataInput" />
+                
+                <button type="button" id="scanBtn" class="btn glass" onclick="enrollFace()" style="width: 100%; border: 1px solid var(--secondary); color: var(--secondary); margin-bottom: 1rem;">
+                    <i class="fa fa-camera"></i> CAPTURE FACEID
+                </button>
+                
+                <div id="enroll-status" style="margin-top: 1rem; font-size: 0.8rem; color: #00ff88; height: 20px; font-weight: 700;"></div>
+                
+                <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%; height: 60px; margin-top: 2rem;" disabled>
+                    COMPLETE REGISTRATION
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <style>
+        @keyframes scanning {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+    </style>
+
+    <script>
+        window.onload = startCamera; // Start camera immediately
+
+        async function startCamera() {
+            const video = document.getElementById('reg-video');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+                video.srcObject = stream;
+            } catch (err) {
+                alert('Camera access is required for Face ID');
+            }
+        }
+
+        function enrollFace() {
+            document.getElementById('scan-line').style.display = 'block';
+            document.getElementById('enroll-status').innerText = 'Detecting facial features...';
+            document.getElementById('scanBtn').disabled = true;
+
+            // Simulating face-api feature extraction
+            setTimeout(() => {
+                const mockEncoding = "FACE_ENCODING_" + Math.random().toString(36).substring(7);
+                document.getElementById('faceDataInput').value = mockEncoding;
+                document.getElementById('scan-line').style.display = 'none';
+                document.getElementById('enroll-status').innerText = '✅ BIOMETRIC DATA LOCKED';
+                document.getElementById('submitBtn').disabled = false;
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>

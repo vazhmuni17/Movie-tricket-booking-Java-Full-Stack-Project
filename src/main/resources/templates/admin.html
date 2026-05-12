@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN DASHBOARD - PASVKJ CINEMATIC</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+            <img th:src="@{/images/vazhmuni.jpeg}" alt="Logo" style="height: 40px; width: 40px; border-radius: 50%;">
+            PASVKJ CINEMATIC | ADMIN
+        </div>
+        <ul class="nav-links">
+            <li><a th:href="@{/home}">GO TO SITE</a></li>
+            <li><a th:href="@{/all-customers-records}">USERS</a></li>
+            <li><a th:href="@{/manage-movies}">MOVIES</a></li>
+            <li><a th:href="@{/logout}">LOGOUT</a></li>
+        </ul>
+        <div class="nav-actions">
+            <span style="color: #00ff88; font-weight: 800; font-size: 0.8rem;"><i class="fa fa-circle"></i> SYSTEM ONLINE</span>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 5%;">
+        <div style="margin-bottom: 3rem;">
+            <h1>ADMIN <span style="color: var(--primary);">PORTAL</span></h1>
+            <p style="color: var(--text-muted);">Real-time monitoring and database orchestration.</p>
+        </div>
+
+        <!-- Quick Info Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+            <div class="glass" style="padding: 2rem; border-left: 4px solid var(--primary);">
+                <h4 style="color: var(--text-muted); font-size: 0.7rem; letter-spacing: 2px;">TOTAL CUSTOMERS</h4>
+                <h2 style="font-size: 2.5rem; margin: 0.5rem 0;" th:text="${userCount}">0</h2>
+                <div style="color: #00ff88; font-size: 0.8rem;"><i class="fa fa-arrow-up"></i> Live Tracking</div>
+            </div>
+            <div class="glass" style="padding: 2rem; border-left: 4px solid var(--secondary);">
+                <h4 style="color: var(--text-muted); font-size: 0.7rem; letter-spacing: 2px;">MOVIES LOADED</h4>
+                <h2 style="font-size: 2.5rem; margin: 0.5rem 0;" th:text="${movieCount}">0</h2>
+                <div style="color: #00ff88; font-size: 0.8rem;"><i class="fa fa-film"></i> Active Library</div>
+            </div>
+            <div class="glass" style="padding: 2rem; border-left: 4px solid #00ff88;">
+                <h4 style="color: var(--text-muted); font-size: 0.7rem; letter-spacing: 2px;">SYSTEM LOAD</h4>
+                <h2 style="font-size: 2.5rem; margin: 0.5rem 0;">4%</h2>
+                <div style="color: #00ff88; font-size: 0.8rem;"><i class="fa fa-server"></i> Optimal Performance</div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+            <!-- Left Side: Interactive Shortcuts -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <a th:href="@{/all-customers-records}" class="glass" style="padding: 3rem; text-align: center; text-decoration: none; transition: 0.3s; border: 1px solid var(--glass-border);">
+                    <i class="fa fa-users" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <h3 style="color: white;">USER DIRECTORY</h3>
+                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 1rem;">Review bookings, manage accounts, and verify identities.</p>
+                </a>
+                <a th:href="@{/manage-movies}" class="glass" style="padding: 3rem; text-align: center; text-decoration: none; transition: 0.3s; border: 1px solid var(--glass-border);">
+                    <i class="fa fa-film" style="font-size: 3rem; color: var(--secondary); margin-bottom: 1rem;"></i>
+                    <h3 style="color: white;">MOVIE EDITOR</h3>
+                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 1rem;">Add new shows, update trailers, and manage posters.</p>
+                </a>
+            </div>
+
+            <!-- Right Side: Live Sales Feed -->
+            <div class="glass" style="padding: 2rem; border-top: 4px solid var(--primary);">
+                <h3 style="margin-bottom: 1.5rem; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between;">
+                    <span><i class="fa fa-bolt" style="color: #ff9900;"></i> LIVE BOOKING FEED</span>
+                    <span style="font-size: 0.7rem; padding: 2px 8px; background: rgba(0,255,136,0.2); color: #00ff88; border-radius: 5px;">ACTIVE</span>
+                </h3>
+                <div id="admin-feed" style="max-height: 400px; overflow-y: auto;">
+                    <div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.8rem;">Listening for movie bookings...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // WebSocket Integration for Live Feed
+        const socket = new SockJS('/ws-cinema');
+        const stompClient = Stomp.over(socket);
+        stompClient.connect({}, () => {
+            stompClient.subscribe('/topic/seats', (update) => {
+                const bookedSeats = JSON.parse(update.body);
+                const feed = document.getElementById('admin-feed');
+                if(feed.innerHTML.includes('Listening')) feed.innerHTML = '';
+                
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const item = document.createElement('div');
+                item.style.padding = '1.2rem';
+                item.style.marginBottom = '1rem';
+                item.style.background = 'rgba(255,255,255,0.03)';
+                item.style.borderRadius = '12px';
+                item.style.borderLeft = '4px solid var(--secondary)';
+                item.style.animation = 'slideIn 0.4s ease';
+                
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <strong style="color: var(--primary);">NEW RESERVATION</strong>
+                        <small style="color: var(--text-muted);">${time}</small>
+                    </div>
+                    <div style="font-size: 0.8rem; color: white;">Seats ${bookedSeats.join(', ')} confirmed via JWT payload.</div>
+                `;
+                
+                feed.prepend(item);
+                if(feed.children.length > 6) feed.lastChild.remove();
+            });
+        });
+    </script>
+
+    <style>
+        h1 { font-size: 3rem; font-weight: 800; letter-spacing: -2px; }
+        .glass:hover { transform: translateY(-5px); border-color: var(--primary); }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+
+</body>
+</html>

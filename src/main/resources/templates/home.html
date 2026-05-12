@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEAT PREVIEW - PASVKJ CINEMATIC</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+            <img th:src="@{/images/vazhmuni.jpeg}" alt="Logo" style="height: 40px; width: 40px; border-radius: 50%;">
+            PASVKJ CINEMATIC
+        </div>
+        <ul class="nav-links">
+            <li><a th:href="@{/}">HOME</a></li>
+            <li><a th:href="@{/order-history}">HISTORY</a></li>
+            <li><a th:href="@{/setting}">PROFILE</a></li>
+            <li th:if="${session.user != null and session.user.bid==1}"><a th:href="@{/admin}">ADMIN</a></li>
+            <li><a href="#" onclick="showAboutModal()">ABOUT</a></li>
+            <li><a href="#" onclick="showContactModal()">CONTACT</a></li>
+        </ul>
+        <div class="nav-actions" style="display: flex; align-items: center; gap: 1rem;">
+            <div id="notif-wrapper" style="position: relative; display: none;" th:if="${session.user != null}">
+                <a href="#" onclick="toggleNotif()" class="btn glass" style="padding: 0.5rem; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; position: relative;">
+                    <i class="fa fa-envelope" style="font-size: 0.9rem;"></i>
+                    <span id="notif-badge" style="position: absolute; top: -5px; right: -5px; background: var(--primary); color: white; border-radius: 50%; width: 15px; height: 15px; font-size: 0.6rem; display: flex; align-items: center; justify-content: center;">0</span>
+                </a>
+                <div id="notif-panel" class="glass" style="display: none; position: absolute; top: 45px; right: 0; width: 300px; padding: 1rem; z-index: 5000; border-top: 3px solid var(--primary);">
+                    <h4 style="font-size: 0.8rem; margin-bottom: 1rem; color: var(--secondary);">LATEST NOTIFICATIONS</h4>
+                    <div id="notif-list" style="max-height: 200px; overflow-y: auto; font-size: 0.75rem;">
+                        <div style="color: var(--text-muted); text-align: center; padding: 1rem;">No new messages</div>
+                    </div>
+                </div>
+            </div>
+            <span style="color: var(--text-muted); font-size: 0.9rem;" th:if="${session.user != null}">
+                <i class="fa fa-user-circle"></i> <span th:text="${session.user.name}">User</span>
+            </span>
+
+            <a th:href="@{/logout}" class="btn glass" style="padding: 0.5rem 1rem; font-size: 0.8rem;"
+                th:if="${session.user != null}">LOGOUT</a>
+            <a th:href="@{/loginForm}" class="btn glass" style="padding: 0.5rem 1rem; font-size: 0.8rem;"
+                th:if="${session.user == null}">LOGIN TO BOOK</a>
+        </div>
+    </nav>
+
+    <div class="container" style="display: grid; grid-template-columns: 1fr 350px; gap: 2rem; padding: 2rem 5%;">
+        
+        <!-- Seat Selection Area -->
+        <main class="glass" style="padding: 3rem;">
+            <div class="screen">SCREEN</div>
+            
+            <div class="seat-container">
+                <form th:action="@{/loginForm}" method="get" id="bookingForm">
+                    <input type="hidden" name="movieName" th:value="${session.movieName}">
+                    
+                    <div class="seats-grid" style="display: grid; grid-template-columns: repeat(10, 1fr); gap: 15px; justify-content: center; margin-bottom: 2rem;">
+                        <th:block th:each="i : ${#numbers.sequence(1, 40)}">
+                            <div class="seat-wrapper">
+                                <input type="checkbox" name="seatNo[]" 
+                                       th:id="${'seat' + i}" 
+                                       th:value="${'seat' + i}"
+                                       th:checked="${#lists.contains(seats, 'seat' + i)}"
+                                       th:disabled="${#lists.contains(seats, 'seat' + i)}"
+                                       class="seat-checkbox"
+                                       style="display: none;">
+                                <label th:for="${'seat' + i}" 
+                                       class="seat"
+                                       th:text="${i}"
+                                       style="display: flex; align-items: center; justify-content: center; width: 35px; height: 35px; font-size: 0.8rem; font-weight: bold; border-radius: 8px 8px 15px 15px; cursor: pointer; transition: 0.2s;"
+                                       th:classappend="${#lists.contains(seats, 'seat' + i)} ? 'booked' : 'available'">
+                                </label>
+                            </div>
+                        </th:block>
+                    </div>
+
+                    <style>
+                        .seat.available { background: #333; color: white; }
+                        .seat.available:hover { background: #555; transform: scale(1.1); }
+                        .seat-checkbox:checked + label.seat { background: #ff007a; box-shadow: 0 0 15px #ff007a; color: white; }
+                        .seat.booked { background: #111; color: #444; cursor: not-allowed; opacity: 0.5; }
+                    </style>
+
+                    <div class="legend">
+                        <div class="legend-item"><span class="seat available"></span> Available</div>
+                        <div class="legend-item"><span class="seat selected" style="background: var(--primary)"></span> Selected</div>
+                        <div class="legend-item"><span class="seat booked"></span> Booked</div>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <!-- Sidebar / Booking Summary -->
+        <aside>
+            <div class="glass" style="padding: 2rem; margin-bottom: 2rem; border-left: 4px solid #ff4b2b;">
+                <h3 style="margin-bottom: 1rem; font-size: 0.8rem; display: flex; align-items: center; gap: 8px;">
+                    <span style="width: 8px; height: 8px; background: #ff4b2b; border-radius: 50%; box-shadow: 0 0 10px #ff4b2b; animation: pulse 1s infinite;"></span>
+                    LIVE ACTIVITY
+                </h3>
+                <div id="activity-feed" style="max-height: 150px; overflow-y: auto; font-size: 0.8rem; color: var(--text-muted);">
+                    <div style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);">Waiting for live updates...</div>
+                </div>
+            </div>
+
+            <style>
+                @keyframes pulse {
+                    0% { opacity: 1; }
+                    50% { opacity: 0.3; }
+                    100% { opacity: 1; }
+                }
+            </style>
+
+            <div class="glass" style="padding: 2rem; margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1.5rem; color: var(--secondary);">MOVIE INFO</h3>
+                <h2 th:text="${session.movieName}" style="font-weight: 800; margin-bottom: 1rem;">Movie Title</h2>
+                
+                <form th:action="@{/check}" method="post" id="dateForm">
+                    <div class="input-group">
+                        <label>Date</label>
+                        <input type="date" name="localdate" th:value="${date}" th:min="${min}" th:max="${max}" id="dateselect" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 1rem; color: white; border-radius: 10px; color-scheme: dark;">
+                    </div>
+                    <div class="input-group">
+                        <label>Show Time</label>
+                        <select name="localtime" id="timeselect" style="width: 100%; background: #1a1a1a; border: 1px solid var(--glass-border); padding: 1rem; color: white; border-radius: 10px; cursor: pointer;">
+                            <option th:value="${time}" th:text="${time}" selected style="background: #1a1a1a; color: white;"></option>
+                            <option value="09:00 am" style="background: #1a1a1a; color: white;">09:00 am</option>
+                            <option value="03:00 pm" style="background: #1a1a1a; color: white;">03:00 pm</option>
+                            <option value="09:00 pm" style="background: #1a1a1a; color: white;">09:00 pm</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <div class="glass" style="padding: 2rem; border-top: 4px solid var(--primary);">
+                <h3 style="margin-bottom: 1rem;">SUMMARY</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted);">
+                    <span>Seats:</span>
+                    <span id="selected-seats-list">None</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem; font-size: 1.2rem; font-weight: 800;">
+                    <span>Total:</span>
+                    <span>$<span id="total-price">0.00</span></span>
+                </div>
+                <button type="button" onclick="submitBooking()" class="btn btn-primary" style="width: 100%;">
+                    LOGIN TO BOOK <i class="fa fa-lock"></i>
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script th:inline="javascript">
+        // Real-Time WebSocket Connection
+        const socket = new SockJS('/ws-cinema');
+        const stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, (frame) => {
+            stompClient.subscribe('/topic/seats', (update) => {
+                const bookedSeats = JSON.parse(update.body);
+                const feed = document.getElementById('activity-feed');
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                // Add to feed
+                const item = document.createElement('div');
+                item.style.padding = '0.5rem 0';
+                item.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                item.innerHTML = `<span style="color: var(--primary); font-weight: 700;">${time}</span> - Seats ${bookedSeats.join(',')} were just booked!`;
+                feed.prepend(item);
+                if (feed.children.length > 5) feed.lastChild.remove();
+
+                // Update Seat UI
+                bookedSeats.forEach(seatId => {
+                    const el = document.getElementById(seatId);
+                    if (el) {
+                        el.disabled = true;
+                        el.classList.add('booked');
+                    }
+                });
+            });
+        });
+
+        // Booking Action
+        function submitBooking() {
+            window.location.href = '/loginForm';
+        }
+
+        // Date/Time Change Handling
+        document.getElementById("dateselect").onchange = () => document.getElementById("dateForm").submit();
+        document.getElementById("timeselect").onchange = () => document.getElementById("dateForm").submit();
+
+        // Seat Selection Logic
+        const pricePerSeat = 525.22;
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]:not(:disabled)');
+        const totalPriceEl = document.getElementById('total-price');
+        const selectedSeatsEl = document.getElementById('selected-seats-list');
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                const selected = Array.from(checkboxes).filter(c => c.checked);
+                const count = selected.length;
+                totalPriceEl.innerText = (count * pricePerSeat).toFixed(2);
+                selectedSeatsEl.innerText = selected.map(c => c.value.replace('seat', '')).join(', ') || 'None';
+            });
+        });
+
+        // Notifications Logic
+        let notifCount = 0;
+        function toggleNotif() {
+            const panel = document.getElementById('notif-panel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            if (panel.style.display === 'block') {
+                notifCount = 0;
+                document.getElementById('notif-badge').innerText = '0';
+                document.getElementById('notif-badge').style.display = 'none';
+            }
+        }
+
+        const socket = new SockJS('/ws-cinema');
+        const stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, (frame) => {
+            document.getElementById('notif-wrapper').style.display = 'block';
+            stompClient.subscribe('/topic/seats', (update) => {
+                const bookedSeats = JSON.parse(update.body);
+                const list = document.getElementById('notif-list');
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                if (list.innerHTML.includes('No new messages')) list.innerHTML = '';
+
+                const item = document.createElement('div');
+                item.style.padding = '0.8rem';
+                item.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                item.style.background = 'rgba(255, 0, 122, 0.03)';
+                item.style.marginBottom = '5px';
+                item.style.borderRadius = '5px';
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                        <strong style="color: var(--primary);">JMS BOOKING</strong>
+                        <small style="color: var(--text-muted);">${time}</small>
+                    </div>
+                    Seats ${bookedSeats.join(', ')} were just booked!
+                `;
+                list.prepend(item);
+
+                notifCount++;
+                document.getElementById('notif-badge').innerText = notifCount;
+                document.getElementById('notif-badge').style.display = 'flex';
+                
+                const wrapper = document.getElementById('notif-wrapper');
+                wrapper.style.animation = 'notif-shake 0.5s linear';
+                setTimeout(() => wrapper.style.animation = '', 500);
+            });
+        });
+
+        function showAboutModal() { document.getElementById('aboutModal').style.display = 'block'; }
+        function closeAboutModal() { document.getElementById('aboutModal').style.display = 'none'; }
+        function showContactModal() { document.getElementById('contactModal').style.display = 'block'; }
+        function closeContactModal() { document.getElementById('contactModal').style.display = 'none'; }
+    </script>
+    <style>
+        @keyframes notif-shake {
+            0%, 100% { transform: rotate(0); }
+            20%, 60% { transform: rotate(10deg); }
+            40%, 80% { transform: rotate(-10deg); }
+        }
+    </style>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="glass"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4000; width: 600px; padding: 3rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <h2>ABOUT <span style="color: var(--primary);">US</span></h2>
+            <button onclick="closeAboutModal()" class="btn glass" style="padding: 0.5rem 1rem;">&times; CLOSE</button>
+        </div>
+        <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">
+            Welcome to <strong>PASVKJ CINEMATIC</strong>, your premier destination for the immersive theater
+            experience. Our state-of-the-art booking system ensures you never miss a showing. With real-time updates,
+            secure authentication, and contactless QR tickets, we bring cinema into the future.
+        </p>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="glass"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4000; width: 500px; padding: 3rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <h2>CONTACT <span style="color: var(--secondary);">SUPPORT</span></h2>
+            <button onclick="closeContactModal()" class="btn glass" style="padding: 0.5rem 1rem;">&times; CLOSE</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div class="glass" style="padding: 1rem; border-left: 3px solid var(--primary);">
+                <i class="fa fa-envelope" style="color: var(--primary); margin-right: 10px;"></i>
+                support@vazhmunigold.com
+            </div>
+            <div class="glass" style="padding: 1rem; border-left: 3px solid var(--secondary);">
+                <i class="fa fa-phone" style="color: var(--secondary); margin-right: 10px;"></i> +91 98765 43210
+            </div>
+        </div>
+    </div>
+</body>
+</html>

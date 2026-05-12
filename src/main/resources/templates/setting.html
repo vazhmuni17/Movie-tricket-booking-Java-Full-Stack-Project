@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROFILE - PASVKJ CINEMATIC</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+            <img th:src="@{/images/vazhmuni.jpeg}" alt="Logo" style="height: 40px; width: 40px; border-radius: 50%;">
+            PASVKJ CINEMATIC
+        </div>
+        <ul class="nav-links">
+            <li><a th:href="@{/home}">HOME</a></li>
+            <li><a th:href="@{/order-history}">HISTORY</a></li>
+            <li><a th:href="@{/setting}" class="active" style="color: var(--primary);">PROFILE</a></li>
+            <li th:if="${session.user != null and session.user.bid==1}"><a th:href="@{/all-customers-records}">ADMIN</a>
+            </li>
+            <li><a href="#" onclick="showAboutModal()">ABOUT</a></li>
+            <li><a href="#" onclick="showContactModal()">CONTACT</a></li>
+        </ul>
+        <div class="nav-actions" style="display: flex; align-items: center; gap: 1rem;">
+            <div id="notif-wrapper" style="position: relative; display: none;" th:if="${session.user != null}">
+                <a href="#" onclick="toggleNotif()" class="btn glass"
+                    style="padding: 0.5rem; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; position: relative;">
+                    <i class="fa fa-envelope-open" style="font-size: 0.9rem;"></i>
+                    <span id="notif-badge"
+                        style="position: absolute; top: -5px; right: -5px; background: var(--primary); color: white; border-radius: 50%; width: 15px; height: 15px; font-size: 0.6rem; display: flex; align-items: center; justify-content: center;">0</span>
+                </a>
+                <div id="notif-panel" class="glass"
+                    style="display: none; position: absolute; top: 45px; right: 0; width: 300px; padding: 1rem; z-index: 5000; border-top: 3px solid var(--primary);">
+                    <h4 style="font-size: 0.8rem; margin-bottom: 1rem; color: var(--secondary);">LATEST NOTIFICATIONS
+                    </h4>
+                    <div id="notif-list" style="max-height: 200px; overflow-y: auto; font-size: 0.75rem;">
+                        <div style="color: var(--text-muted); text-align: center; padding: 1rem;">No new messages</div>
+                    </div>
+                </div>
+            </div>
+            <span style="color: var(--text-muted); font-size: 0.9rem;" th:if="${session.user != null}">
+                <i class="fa fa-user-circle"></i> <span th:text="${session.user.name}">User</span>
+            </span>
+            <a th:href="@{/logout}" class="btn glass" style="padding: 0.5rem 1rem; font-size: 0.8rem;"
+                th:if="${session.user != null}">LOGOUT</a>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 4rem 5%; display: grid; grid-template-columns: 1fr 400px; gap: 2rem;">
+        <!-- Profile Details -->
+        <div class="glass" style="padding: 3rem; position: relative;">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <div
+                    style="width: 100px; height: 100px; background: linear-gradient(45deg, var(--primary), var(--secondary)); border-radius: 50%; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(255, 0, 122, 0.4);">
+                    <h1 style="font-size: 3rem; color: white;"
+                        th:text="${#strings.substring(session.user.name,0,1).toUpperCase()}">U</h1>
+                </div>
+                <h2 th:text="${session.user.name}" style="font-size: 2rem; font-weight: 800;">Username</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;" th:text="${session.user.email}">user@example.com
+                </p>
+            </div>
+
+            <div
+                style="background: rgba(255,255,255,0.02); border-radius: 15px; padding: 2rem; margin-bottom: 2rem; border: 1px solid var(--glass-border);">
+                <div
+                    style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem; margin-bottom: 1rem;">
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">USER ID</span>
+                    <span style="font-weight: 600;" th:text="${'#USR-' + session.user.bid}">#000</span>
+                </div>
+                <div
+                    style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem; margin-bottom: 1rem;">
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">FULL NAME</span>
+                    <span style="font-weight: 600;" th:text="${session.user.name}">Name</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted); font-size: 0.9rem;">EMAIL ACCOUNT</span>
+                    <span style="font-weight: 600;" th:text="${session.user.email}">Email</span>
+                </div>
+            </div>
+
+            <a th:href="@{/setting/update/{id}(id=${session.user.bid})}" class="btn btn-primary"
+                style="width: 100%; text-decoration: none;">
+                <i class="fa fa-edit"></i> EDIT PROFILE
+            </a>
+        </div>
+
+        <!-- JMS Message Feed (New Feature) -->
+        <aside class="glass"
+            style="padding: 2rem; border-top: 4px solid #00ff88; display: flex; flex-direction: column;">
+            <h3
+                style="margin-bottom: 2rem; font-size: 0.9rem; letter-spacing: 2px; color: #00ff88; display: flex; align-items: center; justify-content: space-between;">
+                <span><i class="fa fa-envelope-open" style="margin-right: 10px;"></i> JMS LIVE INBOX</span>
+                <span
+                    style="width: 8px; height: 8px; background: #00ff88; border-radius: 50%; box-shadow: 0 0 10px #00ff88;"></span>
+            </h3>
+
+            <div id="jms-feed" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;">
+                <div class="jms-item glass"
+                    style="padding: 1.2rem; font-size: 0.75rem; border-left: 3px solid #00ff88; background: rgba(0,255,136,0.03);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: #00ff88; font-weight: 800;"><i class="fa fa-envelope"></i> SYSTEM</span>
+                        <span style="color: var(--text-muted);">READY</span>
+                    </div>
+                    JMS Inbox is active. Real-time booking emails will appear here.
+                </div>
+            </div>
+
+            <p
+                style="margin-top: 2rem; font-size: 0.7rem; color: var(--text-muted); text-align: center; line-height: 1.5; padding: 1rem; border-top: 1px solid rgba(255,255,255,0.05);">
+                <i class="fa fa-server"></i> ActiveMQ Queue live feed.
+            </p>
+        </aside>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script>
+        const socket = new SockJS('/ws-cinema');
+        const stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, (frame) => {
+            stompClient.subscribe('/topic/seats', (update) => {
+                const bookedSeats = JSON.parse(update.body);
+                const feed = document.getElementById('jms-feed');
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                const item = document.createElement('div');
+                item.className = 'jms-item glass';
+                item.style.padding = '1.2rem';
+                item.style.fontSize = '0.75rem';
+                item.style.borderLeft = '3px solid #ff007a';
+                item.style.background = 'rgba(255,0,122,0.03)';
+                item.style.animation = 'slideIn 0.3s ease';
+
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--primary); font-weight: 800;">JMS BOOKING</span>
+                        <span style="color: var(--text-muted);">${time}</span>
+                    </div>
+                    Successfully processed seats: ${bookedSeats.join(', ')} via ActiveMQ Queue.
+                `;
+
+                feed.prepend(item);
+                if (feed.children.length > 8) feed.lastChild.remove();
+            });
+        });
+    </script>
+    <script th:inline="javascript">
+        // Notifications Logic
+        let notifCount = 0;
+        function toggleNotif() {
+            const panel = document.getElementById('notif-panel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            if (panel.style.display === 'block') {
+                notifCount = 0;
+                document.getElementById('notif-badge').innerText = '0';
+                document.getElementById('notif-badge').style.display = 'none';
+            }
+        }
+
+        const socket = new SockJS('/ws-cinema');
+        const stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, (frame) => {
+            document.getElementById('notif-wrapper').style.display = 'block';
+            stompClient.subscribe('/topic/seats', (update) => {
+                const bookedSeats = JSON.parse(update.body);
+                const feed = document.getElementById('jms-feed');
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                // Update Navbar Notification Panel
+                const list = document.getElementById('notif-list');
+                if (list.innerHTML.includes('No new messages')) list.innerHTML = '';
+                const navItem = document.createElement('div');
+                navItem.style.padding = '0.8rem';
+                navItem.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                navItem.style.background = 'rgba(255, 0, 122, 0.03)';
+                navItem.innerHTML = `<div style="display: flex; justify-content: space-between;"><strong>JMS BOOKING</strong><small>${time}</small></div>Seats ${bookedSeats.join(', ')} booked.`;
+                list.prepend(navItem);
+
+                notifCount++;
+                document.getElementById('notif-badge').innerText = notifCount;
+                document.getElementById('notif-badge').style.display = 'flex';
+                document.getElementById('notif-wrapper').style.animation = 'notif-shake 0.5s linear';
+                setTimeout(() => document.getElementById('notif-wrapper').style.animation = '', 500);
+
+                // Update Side JMS Feed
+                const item = document.createElement('div');
+                item.className = 'jms-item glass';
+                item.style.padding = '1.2rem';
+                item.style.fontSize = '0.75rem';
+                item.style.borderLeft = '3px solid #ff007a';
+                item.style.background = 'rgba(255,0,122,0.03)';
+                item.style.animation = 'slideIn 0.3s ease';
+
+                item.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--primary); font-weight: 800;"><i class="fa fa-envelope"></i> JMS BOOKING</span>
+                        <span style="color: var(--text-muted);">${time}</span>
+                    </div>
+                    Success: Movie seats ${bookedSeats.join(', ')} processed via ActiveMQ.
+                `;
+
+                feed.prepend(item);
+                if (feed.children.length > 8) feed.lastChild.remove();
+            });
+        });
+
+        function showAboutModal() { document.getElementById('aboutModal').style.display = 'block'; }
+        function closeAboutModal() { document.getElementById('aboutModal').style.display = 'none'; }
+        function showContactModal() { document.getElementById('contactModal').style.display = 'block'; }
+        function closeContactModal() { document.getElementById('contactModal').style.display = 'none'; }
+    </script>
+    <style>
+        @keyframes notif-shake {
+
+            0%,
+            100% {
+                transform: rotate(0);
+            }
+
+            20%,
+            60% {
+                transform: rotate(10deg);
+            }
+
+            40%,
+            80% {
+                transform: rotate(-10deg);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="glass"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4000; width: 600px; padding: 3rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <h2>ABOUT <span style="color: var(--primary);">US</span></h2>
+            <button onclick="closeAboutModal()" class="btn glass" style="padding: 0.5rem 1rem;">&times; CLOSE</button>
+        </div>
+        <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">
+            Welcome to <strong>PASVKJ CINEMATIC</strong>, your premier destination for the immersive theater
+            experience. Our state-of-the-art booking system ensures you never miss a showing.
+        </p>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contactModal" class="glass"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4000; width: 500px; padding: 3rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+            <h2>CONTACT <span style="color: var(--secondary);">SUPPORT</span></h2>
+            <button onclick="closeContactModal()" class="btn glass" style="padding: 0.5rem 1rem;">&times; CLOSE</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div class="glass" style="padding: 1rem; border-left: 3px solid var(--primary);">
+                <i class="fa fa-envelope" style="color: var(--primary); margin-right: 10px;"></i>
+                support@vazhmunigold.com
+            </div>
+            <div class="glass" style="padding: 1rem; border-left: 3px solid var(--secondary);">
+                <i class="fa fa-phone" style="color: var(--secondary); margin-right: 10px;"></i> +91 98765 43210
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FILM MANAGEMENT - PASVKJ CINEMATIC</title>
+    <link rel="stylesheet" th:href="@{/css/vibe.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="fade-in">
+
+    <nav class="glass">
+        <div class="logo">ADMIN FILM LAB</div>
+        <ul class="nav-links">
+            <li><a th:href="@{/home}">HOME</a></li>
+            <li><a th:href="@{/all-customers-records}">USERS</a></li>
+            <li><a th:href="@{/manage-movies}" class="active">MOVIES</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button onclick="showAddModal()" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">
+                <i class="fa fa-plus"></i> NEW FILM
+            </button>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 5%;">
+        <div class="movie-grid">
+            <div th:each="movie : ${movieList}" class="movie-card glass">
+                <img th:src="@{${'images/'+movie.image}}" alt="movie-img">
+                <div class="movie-info">
+                    <h3 th:text="${movie.movieName}">Movie Title</h3>
+                    <div style="display: flex; gap: 10px; margin-top: 1rem;">
+                        <button th:onclick="'editMovie(' + ${movie.movieId} + ',\'' + ${movie.movieName} + '\',\'' + ${movie.image} + '\',\'' + ${movie.movieDetails} + '\',\'' + ${movie.trailerUrl} + '\')'" class="btn glass" style="flex: 1; padding: 0.5rem; font-size: 0.7rem;">
+                            EDIT <i class="fa fa-edit"></i>
+                        </button>
+                        <a th:href="@{/delete-movie/{id}(id=${movie.movieId})}" class="btn glass" style="flex: 1; padding: 0.5rem; font-size: 0.7rem; color: #ff4b2b;">
+                            REMOVE <i class="fa fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movie Modal (Add/Edit) -->
+    <div id="movieModal" class="glass" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4000; width: 500px; padding: 2.5rem;">
+        <h2 id="modalTitle" style="margin-bottom: 2rem;">ADD NEW FILM</h2>
+        <form th:action="@{/save-movie}" method="post">
+            <input type="hidden" name="movieId" id="f-id">
+            <div class="input-group">
+                <label>MOVIE NAME</label>
+                <input type="text" name="movieName" id="f-name" required>
+            </div>
+            <div class="input-group">
+                <label>IMAGE FILENAME (e.g., banner.jpg)</label>
+                <input type="text" name="image" id="f-image" required>
+            </div>
+            <div class="input-group">
+                <label>DESCRIPTION</label>
+                <textarea name="movieDetails" id="f-details" style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 1rem; color: white; border-radius: 10px; height: 100px;"></textarea>
+            </div>
+            <div class="input-group">
+                <label>TRAILER YOUTUBE URL (Embed Path)</label>
+                <input type="text" name="trailerUrl" id="f-trailer" placeholder="e.g. dQw4w9WgXcQ">
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">SAVE FILM</button>
+                <button type="button" onclick="closeModal()" class="btn glass" style="flex: 1;">CANCEL</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function showAddModal() {
+            document.getElementById('modalTitle').innerText = "ADD NEW FILM";
+            document.getElementById('f-id').value = "";
+            document.getElementById('f-name').value = "";
+            document.getElementById('f-image').value = "";
+            document.getElementById('f-details').value = "";
+            document.getElementById('movieModal').style.display = 'block';
+        }
+
+        function editMovie(id, name, image, details, trailer) {
+            document.getElementById('modalTitle').innerText = "EDIT FILM DETAILS";
+            document.getElementById('f-id').value = id;
+            document.getElementById('f-name').value = name;
+            document.getElementById('f-image').value = image;
+            document.getElementById('f-details').value = details;
+            document.getElementById('f-trailer').value = trailer || "";
+            document.getElementById('movieModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('movieModal').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
